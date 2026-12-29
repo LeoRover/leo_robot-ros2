@@ -2,6 +2,12 @@
 Changelog for package leo_fw
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* feat: Rework hardware tests (`#53 <https://github.com/LeoRover/leo_robot-ros2/issues/53>`_)
+* Remove dependency on whichcraft package (`#54 <https://github.com/LeoRover/leo_robot-ros2/issues/54>`_)
+* Contributors: Błażej Sowa, Filip Szkudlarek
+
 2.6.1 (2026-05-21)
 ------------------
 * feat: Update leocore firmware to version 2.1.0 (`#48 <https://github.com/LeoRover/leo_robot-ros2/issues/48>`_)
