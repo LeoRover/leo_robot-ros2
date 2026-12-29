@@ -65,21 +65,26 @@
   </include>
 
   <node pkg="web_video_server"
-    exec="web_video_server" />
+    exec="web_video_server">
+    <env name="ROS_SUPER_CLIENT" value="true" />
+  </node>
 
   <node name="rosbridge_server"
     pkg="rosbridge_server"
     exec="rosbridge_websocket">
+    <env name="ROS_SUPER_CLIENT" value="true" />
     <param name="unregister_timeout" value="86400.0" />
   </node>
 
   <node pkg="rosapi" exec="rosapi_node">
+    <env name="ROS_SUPER_CLIENT" value="true" />
     <param name="topics_glob" value="[*]" />
     <param name="services_glob" value="[*]" />
     <param name="params_glob" value="[*]" />
   </node>
 
   <node pkg="leo_fw" exec="firmware_message_converter">
+    <env name="ROS_SUPER_CLIENT" value="true" />
     <param name="tf_frame_prefix" value="$(var tf_frame_prefix)" />
   </node>
 
