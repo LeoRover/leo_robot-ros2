@@ -2,6 +2,12 @@
 Changelog for package leo_bringup
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+2.7.0 (2026-12-29)
+------------------
+* fix: Make the nodes work with FastDDS Discovery Server (`#56 <https://github.com/LeoRover/leo_robot-ros2/issues/56>`_)
+* feat: Port heading controller to C++ and optimize it (`#51 <https://github.com/LeoRover/leo_robot-ros2/issues/51>`_)
+* Contributors: Błażej Sowa, Jan Hernas
+
 2.6.1 (2026-05-21)
 ------------------
 
