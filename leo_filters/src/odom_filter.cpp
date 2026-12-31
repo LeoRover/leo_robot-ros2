@@ -37,6 +37,7 @@ OdomFilter::OdomFilter(rclcpp::NodeOptions options)
 : Node("odom_filter", options)
 {
   declare_parameter("publish_tf", true);
+  declare_parameter("source_timeout", 0.25);
   imu_sub_ = create_subscription<sensor_msgs::msg::Imu>(
     "imu/data", rclcpp::QoS(5).best_effort(),
     std::bind(&OdomFilter::imu_callback, this, _1));
@@ -63,11 +64,24 @@ OdomFilter::OdomFilter(rclcpp::NodeOptions options)
 
 void OdomFilter::odom_merged_callback()
 {
-  if (!imu_received_ || !odom_received_) {
+  const rclcpp::Time current_time = get_clock()->now();
+  const rclcpp::Duration timeout =
+    rclcpp::Duration::from_seconds(get_parameter("source_timeout").as_double());
+
+  if (!imu_received_time_.has_value() || !odom_received_time_.has_value() ) {
     return;
   }
 
-  rclcpp::Time current_time = get_clock()->now();
+  if ((current_time - *imu_received_time_ > timeout) ||
+    (current_time - *odom_received_time_ > timeout))
+  {
+    RCLCPP_WARN_THROTTLE(
+      get_logger(), *get_clock(), 5000,
+      "IMU or odometry data not received for %.2f seconds. Stopping odometry integration.",
+      timeout.seconds());
+    last_call_time_.reset();
+    return;
+  }
 
   if (!last_call_time_.has_value()) {
     last_call_time_ = current_time;
@@ -119,7 +133,7 @@ void OdomFilter::imu_callback(const sensor_msgs::msg::Imu::SharedPtr msg)
   odom_merged_msg_.twist.twist.angular.z = msg->angular_velocity.z;
   odom_merged_msg_.twist.covariance[35] = msg->angular_velocity_covariance[8];
 
-  imu_received_ = true;
+  imu_received_time_ = get_clock()->now();
 }
 
 void OdomFilter::odom_callback(const nav_msgs::msg::Odometry::SharedPtr msg)
@@ -133,7 +147,7 @@ void OdomFilter::odom_callback(const nav_msgs::msg::Odometry::SharedPtr msg)
     odom_merged_msg_.twist.covariance[i * 7] = msg->twist.covariance[i * 7];
   }
 
-  odom_received_ = true;
+  odom_received_time_ = get_clock()->now();
 }
 
 void OdomFilter::reset_odom_callback(

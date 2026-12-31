@@ -76,7 +76,7 @@ private:
   // Flags and variables
   double odom_merged_yaw_{};
   std::string tf_frame_prefix_{};
-  bool imu_received_{};
-  bool odom_received_{};
+  std::optional<rclcpp::Time> imu_received_time_ {std::nullopt};
+  std::optional<rclcpp::Time> odom_received_time_ {std::nullopt};
 };
 } // namespace leo_filters
